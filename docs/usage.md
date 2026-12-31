@@ -49,10 +49,10 @@ command line for those.
 
 ```bash
 proofhouse ui              # opens a page on this machine
-proofhouse ui --demo       # the recorded make, no key and no model
+proofhouse ui --demo       # no key and no model; the say-back follows your answers
 ```
 
-The page asks the same questions as the chat tools and does not make anything until you say the read-back is right. It listens only on this machine. Leave the terminal open while you use it.
+The page asks the same questions as the chat tools and does not make anything until you say the read-back is right. It listens only on this machine. If no model is set up, the page says so. Leave the terminal open while you use it. The demo writes the recorded release-notes skill.
 
 ## Host mode (no API key)
 

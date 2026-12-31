@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
-from . import demo_make
+from . import demo_make, live
 from .mcp_server import ToolError, Tools
 
 PAGE = Path(__file__).with_name("ui.html")
@@ -39,6 +39,55 @@ class Ui:
                            "kind": demo_make.recording()["kind"] if self.demo else "prompt",
                            "madeFor": demo_make.recording()["for"] if self.demo else ""})
         return html.replace("/*BOOT*/null", boot).encode("utf-8")
+
+
+def _say_back_from_brief(prompt: str) -> str:
+    """The demo page has no model, so the say-back repeats what this interview already recorded."""
+    start = prompt.find("REQUEST:")
+    if start < 0:
+        return "- I read what you asked for."
+    lines: list[str] = []
+    request_next = False
+    for line in prompt[start:].splitlines():
+        text = line.strip()
+        if text.startswith("HOW ") or text.startswith("WHAT IS KNOWN") or text.startswith("THE TOOLS"):
+            break
+        if text == "REQUEST:":
+            request_next = True
+            continue
+        if not text or text.endswith(":"):
+            continue
+        if request_next:
+            lines.append(f"- What it is: {text}")
+            request_next = False
+            continue
+        if text.startswith("MADE FOR:"):
+            lines.append("- Made for: " + text.split(":", 1)[1].strip())
+            continue
+        if text.startswith("- ") and text.endswith("?") and ": " not in text:
+            lines.append(f"- Left to Proofhouse: {text[2:]}")
+            continue
+        cleaned = text.replace("?: ", ": ")
+        lines.append(cleaned if cleaned.startswith("- ") else f"- {cleaned}")
+    return "\n".join(lines) or "- I read what you asked for."
+
+
+class PageReplay:
+    """Recorded writing and judging, with a fresh recording for each make and a say-back that follows the answers."""
+
+    def __init__(self, data: dict[str, Any]) -> None:
+        self.data = data
+        self.recorded = demo_make.Recorded(data)
+
+    def __call__(self, request: live.Request) -> live.Response:
+        text = " ".join(str(m.get("content", "")) for m in json.loads(request.body_bytes)["messages"])
+        if text.startswith("You are an expert prompt engineer. You generate"):
+            self.recorded = demo_make.Recorded(self.data)
+        if text.startswith("You are about to write a"):
+            content = _say_back_from_brief(text)
+            return live.Response(200, {"choices": [{"message": {"content": content}}],
+                                       "usage": {"prompt_tokens": 0, "completion_tokens": 0}})
+        return self.recorded(request)
 
 
 def _loopback(host: str) -> bool:
@@ -89,6 +138,11 @@ def handler_for(ui: Ui) -> type[BaseHTTPRequestHandler]:
             if not self._local():
                 return
             path = urlsplit(self.path)
+            if path.path == "/favicon.ico":
+                self.send_response(204)
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                return
             if path.path in ("/", "/index.html"):
                 body = ui.page()
                 self.send_response(200)
@@ -173,7 +227,7 @@ def _cmd_ui(args: argparse.Namespace) -> int:
     base = Path(args.dir).resolve() if args.dir else Path.cwd()
     base.mkdir(parents=True, exist_ok=True)
     if args.demo:
-        tools = Tools(base=base, transport=demo_make.Recorded(demo_make.recording()), wait=60.0)
+        tools = Tools(base=base, transport=PageReplay(demo_make.recording()), wait=60.0)
     else:
         tools = Tools(base=base, agent=args.agent)
     try:
@@ -207,6 +261,6 @@ def add_ui_command(subparsers: argparse._SubParsersAction) -> None:
     p.add_argument("--dir", default=None, help="Folder for the makes (default: the current folder).")
     p.add_argument("--agent", default=None, help="Logged-in agent that writes when no provider is named.")
     p.add_argument("--demo", action="store_true",
-                   help="Replay the recorded make. No key, no model, nothing spent.")
+                   help="No key and no model. The say-back follows the answers; recorded replies write and judge.")
     p.add_argument("--no-browser", action="store_true", help="Do not open a browser.")
     p.set_defaults(func=_cmd_ui)

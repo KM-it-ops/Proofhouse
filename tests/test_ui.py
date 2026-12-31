@@ -9,11 +9,11 @@ from pathlib import Path
 
 from proofhouse import demo_make
 from proofhouse.mcp_server import Tools
-from proofhouse.ui import serve
+from proofhouse.ui import PageReplay, serve
 
 
 def _server(tmp_path: Path):
-    tools = Tools(base=tmp_path, transport=demo_make.Recorded(demo_make.recording()), wait=60.0)
+    tools = Tools(base=tmp_path, transport=PageReplay(demo_make.recording()), wait=60.0)
     server = serve(tools, port=0, demo=True, open_browser=False)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -67,11 +67,40 @@ def test_the_page_walks_the_interview_and_refuses_a_confirm_before_the_say_back(
                    for q in started["questions"]}
         status, said = _call(server, "/api/answer", {"make": make, "answers": answers}, token=token)
         assert status == 200 and said["stage"] == "say_back" and said["say_back"]
+        assert "Developers" in said["say_back"]
+        assert "your correction" not in said["say_back"]
+        assert "YAML frontmatter" not in said["say_back"]
+        assert "MADE FOR" not in said["say_back"]
+        assert "?:" not in said["say_back"]
         assert not (Path(make) / "record.json").exists()
 
         status, done = _call(server, "/api/confirm", {"make": make, "confirmed": True}, token=token)
         assert status == 200 and done["stage"] == "done" and done["best_version"]
         assert (Path(make) / "record.json").is_file()
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_a_second_demo_make_does_not_inherit_the_first_say_back(tmp_path):
+    server = _server(tmp_path)
+    try:
+        token = server.ui.token
+        data = demo_make.recording()
+        body = {"request": data["request"], "kind": data["kind"], "provider": "ollama",
+                "model": demo_make.MODEL, "for": data["for"]}
+        say_backs = []
+        for _ in range(2):
+            status, started = _call(server, "/api/start", body, token=token)
+            assert status == 200
+            answers = {q["id"]: (q["options"][0] if q.get("options") else "whatever reads best")
+                       for q in started["questions"]}
+            status, said = _call(server, "/api/answer", {"make": started["make"], "answers": answers}, token=token)
+            assert status == 200 and said["stage"] == "say_back"
+            say_backs.append(said["say_back"])
+        assert "your correction" not in say_backs[0]
+        assert "your correction" not in say_backs[1]
+        assert "Developers" in say_backs[1]
     finally:
         server.shutdown()
         server.server_close()

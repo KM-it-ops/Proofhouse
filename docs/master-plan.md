@@ -519,7 +519,7 @@ film record pointing at the tracked MP4, zod forced to 4.6.6, and the full 0.10.
 
 4. Done: `proofhouse ui` opens a local page for people who use no AI app. It drives the same make through the
    same pause points as the chat tools: which tool, the questions, the say-back, then the result. Confirm stays
-   locked until the say-back has been shown. `proofhouse ui --demo` replays the recorded make with no key.
+   locked until the say-back has been shown. `proofhouse ui --demo` needs no key: the say-back follows the answers, and recorded replies write and judge.
    Next: images, video, voice and music in the chat tools, and on this page.
 
 Settled: the owner judged the example videos' sound and motion fine; the train-2 upload gap is accepted

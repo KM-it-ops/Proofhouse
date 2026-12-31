@@ -4,7 +4,7 @@
 
 ### Added
 
-- `proofhouse ui` opens a local page on this machine. It runs the same make as the chat tools: the questions, the say-back, and confirm only after the say-back has been shown. The page refuses another site and listens only on this machine. `proofhouse ui --demo` replays the recorded make with no key and no model.
+- `proofhouse ui` opens a local page on this machine. It runs the same make as the chat tools: the questions, the say-back, and confirm only after the say-back has been shown. The page refuses another site and listens only on this machine. `proofhouse ui --demo` needs no key and no model. The say-back follows the answers on the page, and recorded replies write and judge the skill.
 
 ### Changed
 
