@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- `proofhouse ui` opens a local page on this machine. It runs the same make as the chat tools: the questions, the say-back, and confirm only after the say-back has been shown. The page refuses another site and listens only on this machine. `proofhouse ui --demo` replays the recorded make with no key and no model.
+
 ### Changed
 
 - The `make` interview ranks its questions: the ones it must know come first and are marked. A blank answer is left to Proofhouse, listed in the brief, and stated in the say-back so you can correct it; `"decide_for_me": true` in an answers file leaves all of them. The say-back is never confirmed without you seeing it (before, the third correction was confirmed unseen). Stock questions and general writing notes are announced when they are used, not used quietly.

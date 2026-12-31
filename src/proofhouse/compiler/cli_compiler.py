@@ -44,6 +44,7 @@ from ..setup_cli import add_setup_commands
 from ..agent_server import add_agent_server_command
 from ..mcp_server import add_mcp_command
 from ..connect import add_connect_command
+from ..ui import add_ui_command
 from ..media_cli import add_media_commands
 from ..watch_cli import add_watch_commands
 from .hosted_slice import HostedSlice, HostedSliceError, HostedStore, ViewMode
@@ -941,6 +942,7 @@ def build_parser() -> argparse.ArgumentParser:
     add_agent_server_command(subparsers)
     add_mcp_command(subparsers)
     add_connect_command(subparsers)
+    add_ui_command(subparsers)
     add_harness_commands(subparsers)
 
     if os.environ.get("PROOFHOUSE_EXPERIMENTAL") == "1":
@@ -1037,6 +1039,7 @@ Start here:
   proofhouse demo make     See a whole make, start to finish. No key, no model, nothing spent.
   proofhouse setup         See what this machine already has (keys, local models, AI apps).
   proofhouse connect       Put Proofhouse inside Claude Code, Cursor or Codex, then just ask in chat.
+  proofhouse ui            Open a local page that asks the same questions, with no AI app.
 
 Make your first thing (a model on this machine costs nothing):
   proofhouse make "a skill that writes release notes" --kind skill --provider ollama --model <model>

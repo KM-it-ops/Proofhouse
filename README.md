@@ -29,7 +29,7 @@ uv tool install proofhouse
 proofhouse demo make
 ```
 
-`proofhouse demo make` replays a whole make: the questions, the read-back, the writing, the judging and the revision. It needs no key and calls no model. `proofhouse` on its own shows where to start, and `proofhouse connect` hooks it into your AI apps. With pip: `python -m pip install proofhouse`. On Windows, set `$env:PYTHONUTF8='1'` first for reliable console output.
+`proofhouse demo make` replays a whole make: the questions, the read-back, the writing, the judging and the revision. It needs no key and calls no model. `proofhouse` on its own shows where to start, `proofhouse connect` hooks it into your AI apps, and `proofhouse ui` opens the same make on a local page if you use no AI app. `proofhouse ui --demo` walks that page with the recorded make. With pip: `python -m pip install proofhouse`. On Windows, set `$env:PYTHONUTF8='1'` first for reliable console output.
 
 ## What it makes
 
