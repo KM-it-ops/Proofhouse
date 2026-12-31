@@ -14,6 +14,7 @@ def test_a_bare_proofhouse_shows_where_to_start(capsys: pytest.CaptureFixture[st
     assert cli.main([]) == 0
     out = capsys.readouterr().out
     assert "proofhouse demo make" in out and "proofhouse setup" in out and "proofhouse make" in out
+    assert "proofhouse ui" in out
     assert "usage:" not in out
     # every command the start screen names is a real one
     for line in out.splitlines():

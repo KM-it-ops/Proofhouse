@@ -517,9 +517,10 @@ film record pointing at the tracked MP4, zod forced to 4.6.6, and the full 0.10.
 3. U5: a fresh user tries the reference workflow (completion criterion 6). No agent can do this; it waits
    on the owner's tester, with the wheel rebuilt in `dist-tester/`.
 
-4. Next after 108: a local page in the browser (`proofhouse ui`) for people who use no AI app at all, driving
-   the same make through the same pause points as the chat tools. Then images, video, voice and music in the
-   chat tools.
+4. Done: `proofhouse ui` opens a local page for people who use no AI app. It drives the same make through the
+   same pause points as the chat tools: which tool, the questions, the say-back, then the result. Confirm stays
+   locked until the say-back has been shown. `proofhouse ui --demo` needs no key: the say-back follows the answers, and recorded replies write and judge.
+   Next: images, video, voice and music in the chat tools, and on this page.
 
 Settled: the owner judged the example videos' sound and motion fine; the train-2 upload gap is accepted
 with no live key; the film MP4 stays out of the repo and the record points at `../video/final-premium.mp4`.

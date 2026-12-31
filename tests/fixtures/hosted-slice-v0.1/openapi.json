@@ -1794,6 +1794,7 @@
     "scan",
     "setup",
     "train",
+    "ui",
     "uninstall",
     "uninstall-skill",
     "validate",
@@ -1843,6 +1844,7 @@
     "render",
     "scan",
     "setup",
+    "ui",
     "uninstall",
     "uninstall-skill",
     "watch"

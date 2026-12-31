@@ -170,6 +170,8 @@ add("agent-server", 1, "The named agent is not in the shipped or user agent tabl
 add("agent-server", 2, "The port is not a number, which must fail argument parsing before anything listens.", ["agent-server", "codex", "--port", "abc"], must=("invalid int value",), home_clean=True)
 add("connect", 1, "Undo is asked for on a machine connect never touched; it must say so and change nothing.", ["connect", "--undo"], exits=(0,), must=("Nothing to undo",), home_clean=True)
 add("connect", 2, "A stray word after --undo must fail argument parsing before any app's settings are read.", ["connect", "--undo", "everything"], must=("unrecognized arguments",), home_clean=True)
+add("ui", 1, "Help names the local page and does not start a server.", ["ui", "--help"], exits=(0,), must=("local page",), home_clean=True)
+add("ui", 2, "A listen address that is not this machine is refused before the page starts.", ["ui", "--host", "0.0.0.0", "--no-browser"], exits=(2,), must=("this machine",), home_clean=True)
 add("mcp", 1, "The agent option has no value, which must fail argument parsing before the tools start.", ["mcp", "--agent"], must=("expected one argument",), home_clean=True)
 add("mcp", 2, "The app that started the tools goes away at once (no input); they must end cleanly and leave nothing behind.", ["mcp"], exits=(0,), absent=("answers.json", "questions.md"), home_clean=True)
 add("setup", 1, "A tool is declared as a program but no program name is given, and nothing may be saved.", ["setup", "add", "mygen", "--name", "My generator", "--how", "cli"], must=("command",), home_clean=True)

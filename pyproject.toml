@@ -57,6 +57,6 @@ addopts = "-m \"not live\""
 where = ["src"]
 
 [tool.setuptools.package-data]
-"proofhouse" = ["data/*.json"]
+"proofhouse" = ["data/*.json", "ui.html"]
 "proofhouse.compiler" = ["schemas/*.json"]
 "proofhouse.optimize" = ["data/*", "data/reference-advisory/*", "data/proofhouse-host/*"]

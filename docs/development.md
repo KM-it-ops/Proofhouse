@@ -9,12 +9,12 @@ One Python package, version 0.10.3, ships one command, `proofhouse`. Every inter
 | Command group | What it is | Commands |
 |---|---|---|
 | Make and run | The product: the interview, then write, try, judge, revise, keep every version; run and compare on any provider; loops; media; sites and apps; training; add-ons | `make` `run` `compare` `loop` `referee` `media` `render` `record` `generate` `deploy` `train` `addons` `providers` `watch` |
-| Where you work | Find what this machine has, hook Proofhouse into AI apps, install what was made | `setup` `connect` `mcp` `agent-server` `hosts` `install` `uninstall` |
+| Where you work | Find what this machine has, hook Proofhouse into AI apps, open the local page, install what was made | `setup` `connect` `mcp` `ui` `agent-server` `hosts` `install` `uninstall` |
 | Cases | The prompt or skill workspace above (`case new --kind prompt` or `--kind skill`), the skill installer, the model-notes cache, the packaged reference demo, and the part registry | `case` `install-skill` `uninstall-skill` `models` `demo` `parts` `scan` |
 | Compiler | Offline compiler: requirements → IR → request builder artifact → evidence | `doctor` `validate` `inspect` `compile` `closed-loop` `adapters` |
 | Eval harness | JSONL datasets, YAML rubrics, report skeletons | `eval validate` `eval report` `eval loadouts` `eval compile-loadout` `eval generate` |
 
-`make` is the centre; the rows below it are older parts that still ship. Supported: `make` and the commands in the first two rows, the `case` workflow, `models`, `install-skill`, `demo` (and `demo make`), and `validate` / `compile` / `closed-loop`. The experimental commands are listed under [Experimental and prototype parts](#experimental-and-prototype-parts).
+`make` is the centre; the rows below it are older parts that still ship. Supported: `make` and the commands in the first two rows, the `case` workflow, `models`, `install-skill`, `demo` (and `demo make`), `ui`, and `validate` / `compile` / `closed-loop`. The experimental commands are listed under [Experimental and prototype parts](#experimental-and-prototype-parts).
 
 ```bash
 uv sync --extra test                                    # package + pytest into .venv

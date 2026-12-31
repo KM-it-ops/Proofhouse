@@ -42,6 +42,9 @@ Thumbs.db
 .agents/
 skills-lock.json
 
+# Local page makes from `proofhouse ui`
+.ui-makes/
+
 # SDD scratch
 .superpowers/
 

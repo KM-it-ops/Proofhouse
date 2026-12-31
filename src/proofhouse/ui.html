@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proofhouse</title>
+  <style>
+    :root { color-scheme: dark; --bg:#12141a; --card:#1c2030; --line:#2c3348; --text:#eef1f7; --muted:#a7b0c3; --accent:#8ec8ff; --warn:#f0c36a; }
+    * { box-sizing: border-box; }
+    body { margin:0; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--text); }
+    main { max-width: 760px; margin: 0 auto; padding: 28px 18px 64px; }
+    h1 { font-size: 1.6rem; margin: 0 0 6px; }
+    p.lead, .muted { color: var(--muted); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-top: 16px; }
+    label { display:block; font-weight: 600; margin: 12px 0 6px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #10131c; color: var(--text); font: inherit; }
+    textarea { min-height: 88px; }
+    button { margin-top: 14px; margin-right: 8px; padding: 10px 14px; border: 0; border-radius: 999px; background: var(--accent); color: #08203a; font: inherit; font-weight: 700; cursor: pointer; }
+    button.secondary { background: transparent; color: var(--text); border: 1px solid var(--line); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .must { color: var(--warn); font-size: .85rem; }
+    .error { color: #ffb4b4; }
+    .say { white-space: pre-wrap; }
+    ul { padding-left: 1.2rem; }
+    @media (max-width: 520px) { main { padding-top: 18px; } button { width: 100%; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Proofhouse</h1>
+    <p class="lead">Say what you want. Answer the questions. Nothing is made until you say the read-back is right.</p>
+    <p id="banner" class="muted" hidden></p>
+    <section class="card" id="start">
+      <label for="request">What do you want made?</label>
+      <textarea id="request" placeholder="a skill that writes release notes"></textarea>
+      <label for="kind">Kind</label>
+      <select id="kind">
+        <option value="prompt">Prompt</option>
+        <option value="skill">Skill</option>
+        <option value="agent">Agent</option>
+        <option value="rule">Rule</option>
+        <option value="mcp">MCP server</option>
+        <option value="hook">Hook</option>
+        <option value="site">Website</option>
+        <option value="app">App</option>
+        <option value="copy">Copy</option>
+      </select>
+      <label for="madeFor">Which tool is it for? Leave blank to be asked.</label>
+      <input id="madeFor" placeholder="Claude Code, Cursor, Codex">
+      <label for="provider">Provider, if you are not using a logged-in app</label>
+      <input id="provider" placeholder="ollama">
+      <label for="model">Model</label>
+      <input id="model" placeholder="local">
+      <button type="button" id="go">Start</button>
+    </section>
+    <section class="card" id="stage" hidden></section>
+    <p id="error" class="error" hidden></p>
+  </main>
+  <script>
+    const boot = /*BOOT*/null;
+    const stageEl = document.getElementById("stage");
+    const errorEl = document.getElementById("error");
+    let make = "";
+    let timer = 0;
+
+    if (boot && boot.demo) {
+      const banner = document.getElementById("banner");
+      banner.hidden = false;
+      banner.textContent = "This page is a replay. The say-back follows your answers. Recorded replies write and judge the skill, so it needs no key and spends nothing.";
+      document.getElementById("request").value = boot.request || "";
+      document.getElementById("kind").value = boot.kind || "skill";
+      document.getElementById("madeFor").value = boot.madeFor || "";
+      document.getElementById("provider").value = "ollama";
+      document.getElementById("model").value = "recorded-demo";
+    }
+
+    function showError(text) {
+      errorEl.hidden = !text;
+      errorEl.textContent = text || "";
+    }
+
+    async function api(path, body) {
+      const opts = { headers: { "X-Proofhouse-Token": boot.token } };
+      if (body) {
+        opts.method = "POST";
+        opts.headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(path, opts);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "The page could not finish that step.");
+      return data;
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+
+    function render(report) {
+      stageEl.hidden = false;
+      showError("");
+      if (report.stage === "working") {
+        stageEl.innerHTML = "<p>Still working. This page will check again.</p>";
+        clearTimeout(timer);
+        timer = setTimeout(poll, 800);
+        return;
+      }
+      if (report.stage === "which_tool") {
+        stageEl.innerHTML = "<h2>Which tool is it for?</h2><p>" + escapeHtml(report.question || "") + "</p>"
+          + "<label for='forAnswer'>Your answer</label><input id='forAnswer'>"
+          + "<button type='button' id='answerFor'>Continue</button>";
+        document.getElementById("answerFor").onclick = async () => {
+          const value = document.getElementById("forAnswer").value.trim();
+          if (!value) return showError("Say which tool it is for.");
+          render(await api("/api/answer", { make, for: value }));
+        };
+        return;
+      }
+      if (report.stage === "questions") {
+        const items = (report.questions || []).map((q) => {
+          const opts = (q.options || []).map((o) => "<option value='" + escapeHtml(o) + "'>" + escapeHtml(o) + "</option>").join("");
+          const field = opts
+            ? "<select data-id='" + escapeHtml(q.id) + "'><option value=''>Leave this to Proofhouse</option>" + opts + "</select>"
+            : "<input data-id='" + escapeHtml(q.id) + "'>";
+          return "<label>" + escapeHtml(q.question) + (q.must_know ? " <span class='must'>must know</span>" : "") + "</label>" + field;
+        }).join("");
+        stageEl.innerHTML = "<h2>A few questions</h2><p class='muted'>Made for " + escapeHtml(report.made_for || "") + ". A blank answer is left to Proofhouse.</p>"
+          + items
+          + "<button type='button' id='sendAnswers'>Continue</button>"
+          + "<button type='button' class='secondary' id='decide'>Decide the rest for me</button>";
+        const collect = () => {
+          const answers = {};
+          stageEl.querySelectorAll("[data-id]").forEach((el) => { if (el.value.trim()) answers[el.dataset.id] = el.value.trim(); });
+          return answers;
+        };
+        document.getElementById("sendAnswers").onclick = async () => render(await api("/api/answer", { make, answers: collect() }));
+        document.getElementById("decide").onclick = async () => render(await api("/api/answer", { make, answers: collect(), decide_for_me: true }));
+        return;
+      }
+      if (report.stage === "say_back") {
+        stageEl.innerHTML = "<h2>What Proofhouse understood</h2><p class='say'>" + escapeHtml(report.say_back || "") + "</p>"
+          + "<label for='correction'>Change something</label><input id='correction'>"
+          + "<button type='button' id='confirm'>This is right</button>"
+          + "<button type='button' class='secondary' id='correct'>Send the change</button>";
+        document.getElementById("confirm").onclick = async () => render(await api("/api/confirm", { make, confirmed: true }));
+        document.getElementById("correct").onclick = async () => {
+          const correction = document.getElementById("correction").value.trim();
+          if (!correction) return showError("Say what to change.");
+          render(await api("/api/confirm", { make, correction }));
+        };
+        return;
+      }
+      if (report.stage === "done" || report.stage === "failed") {
+        const lines = (report.summary || []).map((line) => "<li>" + escapeHtml(line) + "</li>").join("");
+        stageEl.innerHTML = "<h2>" + (report.stage === "done" ? "Made" : "Nothing usable came out") + "</h2>"
+          + "<ul>" + lines + "</ul><p class='muted'>Files: " + escapeHtml(report.files || report.make || "") + "</p>"
+          + "<p class='muted'>The judge score is advice, not proof.</p>";
+        return;
+      }
+      stageEl.innerHTML = "<p>" + escapeHtml(report.error || report.next || "Waiting.") + "</p>";
+    }
+
+    async function poll() {
+      try { render(await api("/api/status?make=" + encodeURIComponent(make))); }
+      catch (err) { showError(err.message); }
+    }
+
+    document.getElementById("go").onclick = async () => {
+      showError("");
+      const request = document.getElementById("request").value.trim();
+      if (!request) return showError("Say what you want made.");
+      const body = { request, kind: document.getElementById("kind").value };
+      const madeFor = document.getElementById("madeFor").value.trim();
+      const provider = document.getElementById("provider").value.trim();
+      const model = document.getElementById("model").value.trim();
+      if (madeFor) body.for = madeFor;
+      if (provider) body.provider = provider;
+      if (model) body.model = model;
+      try {
+        const report = await api("/api/start", body);
+        make = report.make;
+        document.getElementById("start").hidden = true;
+        render(report);
+      } catch (err) { showError(err.message); }
+    };
+  </script>
+</body>
+</html>

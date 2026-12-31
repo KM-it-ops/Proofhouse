@@ -45,6 +45,15 @@ and `make_list`; none of them can skip the questions or the say-back.
 Not in the chat tools yet: images, video, voice and music. Use `proofhouse make --kind video` (and the rest) on the
 command line for those.
 
+## On a local page, with no AI app
+
+```bash
+proofhouse ui              # opens a page on this machine
+proofhouse ui --demo       # no key and no model; the say-back follows your answers
+```
+
+The page asks the same questions as the chat tools and does not make anything until you say the read-back is right. It listens only on this machine. If no model is set up, the page says so. Leave the terminal open while you use it. The demo writes the recorded release-notes skill.
+
 ## Host mode (no API key)
 
 If you already work in Cursor, Codex, Gemini CLI, Grok CLI or Claude Code, **host mode** lets that agent write and judge with its own model while Proofhouse only checks, records and assembles—no API key, and Proofhouse itself makes no network calls on these commands. (With `--allow-commands`, Proofhouse runs the code the model wrote, and that code may use the network.)
